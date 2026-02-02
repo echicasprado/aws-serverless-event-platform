@@ -1,0 +1,13 @@
+{
+    "name":"aws-serverless-event-platform",
+    "private":true,
+    "version":"0.1.0",
+    "workspaces":[
+        "packages/*",
+        "infra/*"
+    ],
+    "scripts": {
+        "build":"npm run build -ws",
+        "test":"npm run test -ws"
+    }
+}
