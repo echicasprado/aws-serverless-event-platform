@@ -1,20 +1,19 @@
 import { Order } from "./Order";
-import { OrderId } from "./OrderId";
-import { OrderAmout } from "./OrderAmount";
-import { OrderStatus } from "./OrderStatus";
+import { InvalidOrderAmountError } from "./errors/InvalidOrderAmountError";
+import { OrderCreatedEvent } from "./events/OrderCreatedEvent";
 
 describe("Order Domain",()=>{
-    it("should create and validate an order",()=>{
-        const order = new Order(
-            new OrderId("order-123"),
-            new OrderAmout(150)
-        );   
+    it("should raise OrderCreatedEvent when order is created", () => {
+        const order = Order.create("order-1", 100);
 
-        order.validate();
-        expect(order.getStatus()).toBe(OrderStatus.VALIDATED);
+        const events = order.pullDomainEvents();
+
+        expect(events).toHaveLength(1);
+        expect(events[0]).toBeInstanceOf(OrderCreatedEvent);
+        expect(events[0].orderId).toBe("order-1");
     });
 
-    it("should throw error for invalid amount",() =>{
-        expect(() => new OrderAmout(0)).toThrow();
+    it("should throw error for invalid order amount",() => {
+        expect(() => Order.create("order-2", -1)).toThrow(InvalidOrderAmountError);
     });
 });

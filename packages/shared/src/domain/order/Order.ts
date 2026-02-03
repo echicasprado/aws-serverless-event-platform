@@ -1,23 +1,35 @@
-import { OrderId} from "./OrderId";
-import { OrderAmout } from "./OrderAmount";
+import { OrderCreatedEvent } from "./events/OrderCreatedEvent";
 import { OrderStatus } from "./OrderStatus";
+import { InvalidOrderAmountError } from "./errors/InvalidOrderAmountError";
 
 export class Order {
-    private status: OrderStatus;
-
-    constructor(
-        public readonly id: OrderId,
-        public readonly amount: OrderAmout,
-    ){
-        this.status = OrderStatus.CREATED;
-    }
-
-    validate(){
-        this.status = OrderStatus.VALIDATED;
-    }
-
-    getStatus(){
-        return this.status;
-    }
+    private domainEvents: any[] = [];
     
+    private constructor(
+        public readonly id: string,
+        public readonly amount: number,
+        public status: OrderStatus
+    ){}
+
+    static create(id:string, amount:number): Order {
+        if(amount <= 0){
+            throw new InvalidOrderAmountError(amount);
+        } 
+
+        const order = new Order(id, amount, OrderStatus.CREATED);
+
+        order.addDomainEvent(new OrderCreatedEvent(order.id, order.amount));
+
+        return order;
+    }
+
+    private addDomainEvent(event: any) {
+        this.domainEvents.push(event);
+    }
+
+    pullDomainEvents(): any[]{
+        const events = [...this.domainEvents];
+        this.domainEvents = [];
+        return events;
+    }
 }
